@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#5b6ef5">
+<title>四级词群通关 · 词以群记</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 首页：选择词群 -->
+  <section id="home" class="screen active">
+    <header class="hero">
+      <div class="hero-badge">词以群记 · 抓核心</div>
+      <h1>四级词群通关</h1>
+      <p class="hero-sub">一轮看词选义 · 二轮听音辨义 · 三轮看义拼写</p>
+      <div class="hero-stats" id="globalStats"></div>
+      <button class="wrongbook-entry" id="wrongBookEntry">
+        <span>📕 我的错题本 <small>答对 3 次即可移出</small></span>
+        <b id="wrongBookCount">0</b>
+      </button>
+      <button class="wrongbook-entry seq-entry" id="seqEntry">
+        <span>📖 顺序速记 <small>按原书顺序，附巧记</small></span>
+        <b>→</b>
+      </button>
+    </header>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="搜索单词或词群…" autocomplete="off">
+      </div>
+      <div class="filters" id="unitFilters"></div>
+    </div>
+
+    <div class="group-list" id="groupList"></div>
+    <footer class="tip">数据来源：《英语四级 你还在背单词吗》词群版 · 词群内衍生词独立成词</footer>
+  </section>
+
+  <!-- 顺序速记 -->
+  <section id="sequence" class="screen">
+    <button class="back-btn" id="seqBack">← 返回词群列表</button>
+    <div id="seqPicker">
+      <div class="wrongbook-head">
+        <h2>📖 顺序速记</h2>
+        <p>按原书词条顺序一个一个练，不随机打乱。每个词先选词性（A/B），再选意思（C/D）；只有书里原本带巧记的词才显示巧记。</p>
+      </div>
+      <div class="controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="seqSearch" placeholder="搜索单词或词群…" autocomplete="off">
+        </div>
+        <div class="filters" id="seqFilters"></div>
+      </div>
+      <div class="group-list" id="seqGroupList"></div>
+    </div>
+    <div id="seqStudy" style="display:none">
+      <div class="seq-top">
+        <span class="seq-unit" id="seqUnit"></span>
+        <span class="seq-count" id="seqCount"></span>
+      </div>
+      <div class="seq-progress"><div class="seq-fill" id="seqFill"></div></div>
+      <div class="seq-card">
+        <div class="seq-word" id="seqWord"></div>
+        <div class="seq-phon" id="seqPhon"></div>
+        <button class="seq-audio" id="seqAudio" aria-label="播放发音">🔊 听发音</button>
+        <div class="seq-options" id="seqOptions"></div>
+        <div class="seq-feedback" id="seqFeedback"></div>
+        <div class="seq-meaning" id="seqMeaning" style="display:none"></div>
+        <div class="seq-tip" id="seqTipBox" style="display:none"><span class="seq-tip-label">💡 原书巧记</span><p id="seqTip"></p></div>
+        <div class="seq-der" id="seqDer"></div>
+      </div>
+      <div class="seq-actions">
+        <button class="btn outline" id="seqPrev">← 上一个</button>
+        <button class="btn primary" id="seqNext">下一个 →</button>
+      </div>
+      <div class="seq-hint">左右滑动或按 ← → 也可以切换</div>
+    </div>
+  </section>
+
+  <!-- 错题本 -->
+  <section id="wrongBook" class="screen">
+    <button class="back-btn" data-back="home">← 返回首页</button>
+    <div class="wrongbook-head">
+      <h2>📕 我的错题本</h2>
+      <p>答错的词会自动收进来。每答对 1 次记 1 分，<b>累计答对 3 次</b>就会自动移出；答错不扣分。</p>
+    </div>
+    <button class="btn primary wide" id="startWrongPractice">开始错题专练 →</button>
+    <div class="wrongbook-list" id="wrongBookList"></div>
+  </section>
+
+  <!-- 词群详情 / 开始界面 -->
+  <section id="groupDetail" class="screen">
+    <button class="back-btn" data-back="home">← 返回词群列表</button>
+    <div class="detail-card">
+      <div class="detail-head">
+        <div class="detail-unit" id="detailUnit"></div>
+        <h2 id="detailTitle"></h2>
+        <p id="detailDesc"></p>
+      </div>
+      <div class="word-preview" id="wordPreview"></div>
+      <div class="round-cards" id="roundCards"></div>
+    </div>
+  </section>
+
+  <!-- 答题界面 -->
+  <section id="quiz" class="screen">
+    <div class="quiz-topbar">
+      <button class="back-btn small" data-back="groupDetail">✕</button>
+      <div class="quiz-meta">
+        <span id="quizGroup"></span>
+        <span id="quizRound"></span>
+      </div>
+      <span class="quiz-count" id="quizCount"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="quiz-body">
+      <div class="question-label" id="questionLabel"></div>
+      <div class="question-card" id="questionCard"></div>
+      <div class="options" id="options"></div>
+      <div class="input-area" id="inputArea">
+        <input type="text" id="spellInput" placeholder="输入英文单词…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn primary" id="checkSpell">提交</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="quiz-actions">
+        <button class="btn ghost" id="skipBtn">跳过</button>
+        <button class="btn primary" id="nextBtn" style="display:none">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果界面 -->
+  <section id="result" class="screen">
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <h2 id="resultTitle"></h2>
+      <p id="resultSub"></p>
+      <div class="result-score"><span id="resultScore"></span><small id="resultTotal"></small></div>
+      <div class="result-actions">
+        <button class="btn primary" id="retryBtn">再练一次</button>
+        <button class="btn outline" id="nextRoundBtn">下一轮 →</button>
+      </div>
+      <button class="btn ghost wide" id="backGroupBtn">返回词群</button>
+      <div class="wrong-list" id="wrongList"></div>
+    </div>
+  </section>
+</div>
+
+<script src="data/words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
